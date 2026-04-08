@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mental Health & College Life</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:    #e8174a;
+      --blush:   #f7799e;
+      --petal:   #ffd6e0;
+      --cream:   #fff5f8;
+      --deep:    #8b0a2e;
+      --text:    #3a0a18;
+      --white:   #ffffff;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Crisis Sticky Bar ── */
+    .crisis-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--rose);
+      color: var(--white);
+      text-align: center;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .crisis-bar a {
+      color: var(--white);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .crisis-bar button {
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* ── Section base ── */
+    section {
+      padding: 5rem 1.5rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--rose);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--deep);
+    }
+
+    .subtitle {
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── Mood Check-in ── */
+    #mood { background: var(--white); }
+
+    .mood-grid {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .mood-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 1rem 0.5rem;
+      border: 2px solid var(--petal);
+      border-radius: var(--radius);
+      background: var(--cream);
+      cursor: pointer;
+      text-align: center;
+      font-size: 1.6rem;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .mood-btn span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text);
+      margin-top: 0.3rem;
+    }
+
+    .mood-btn:hover { transform: scale(1.06); }
+    .mood-btn.selected { border-color: var(--rose); background: var(--petal); }
+
+    .mood-response {
+      display: none;
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius);
+      background: var(--petal);
+      border-left: 4px solid var(--rose);
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .mood-response.visible { display: block; }
+
+    /* ── Breathing Exercise ── */
+    #breathing { background: var(--petal); }
+
+    .breath-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .breath-circle {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--rose);
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 600;
+      transition: transform 4s ease-in-out, opacity 0.5s;
+      cursor: default;
+      user-select: none;
+    }
+
+    .breath-circle.inhale  { transform: scale(1.5); opacity: 1; }
+    .breath-circle.hold    { transform: scale(1.5); opacity: 0.9; }
+    .breath-circle.exhale  { transform: scale(1);   opacity: 0.7; }
+
+    .breath-instruction {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--deep);
+      min-height: 2rem;
+      text-align: center;
+    }
+
+    .breath-counter {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      padding: 0.7rem 2rem;
+      background: var(--rose);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover { opacity: 0.88; }
+
+    /* ── Resource Library ── */
+    #resources { background: var(--white); }
+
+    .resource-filters {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      border: 2px solid var(--petal);
+      background: var(--cream);
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--rose);
+      background: var(--petal);
+      color: var(--deep);
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .resource-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      border: 1px solid var(--petal);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .resource-card:hover { box-shadow: 0 6px 20px rgba(232,23,74,0.15); transform: translateY(-2px); }
+
+    .resource-card[data-cat] { display: block; }
+    .resource-card.hidden { display: none; }
+
+    .resource-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--petal);
+      color: var(--deep);
+      margin-bottom: 0.75rem;
+    }
+
+    .resource-card h3 { font-size: 1rem; margin-bottom: 0.4rem; color: var(--deep); }
+    .resource-card p  { font-size: 0.85rem; color: var(--text); }
+
+    .resource-card a {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--rose);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .resource-card a:hover { text-decoration: underline; }
+
+    /* ── FAQ ── */
+    #faq { background: var(--cream); }
+
+    .faq-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .faq-item {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--petal);
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      text-align: left;
+      padding: 1.1rem 1.25rem;
+      background: none;
+      border: none;
+      font-size: 0.97rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .faq-question .icon {
+      font-size: 1.1rem;
+      color: var(--rose);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+
+    .faq-question[aria-expanded="true"] .icon { transform: rotate(45deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.2s;
+      font-size: 0.92rem;
+      color: var(--text);
+      padding: 0 1.25rem;
+    }
+
+    .faq-answer.open {
+      max-height: 300px;
+      padding: 0 1.25rem 1.1rem;
+    }
+
+    /* ── Daily Affirmation ── */
+    #affirmation { background: var(--rose); color: var(--white); text-align: center; }
+
+    #affirmation h2 { color: var(--white); }
+    #affirmation .subtitle { color: var(--petal); }
+
+    .affirmation-card {
+      background: rgba(255,255,255,0.12);
+      border-radius: var(--radius);
+      padding: 2rem;
+      font-size: 1.3rem;
+      font-style: italic;
+      font-weight: 500;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.7;
+    }
+
+    .btn-outline-white {
+      padding: 0.65rem 1.75rem;
+      border: 2px solid var(--white);
+      background: none;
+      color: var(--white);
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-outline-white:hover { background: rgba(255,255,255,0.15); }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--deep);
+      color: var(--petal);
+      text-align: center;
+      padding: 2rem 1rem 4rem; /* extra bottom for crisis bar */
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--white); }
+  </style>
+</head>
+<body>
+
+  <!-- Crisis Sticky Bar -->
+  <div class="crisis-bar" id="crisis-bar" role="alert">
+    <span>🆘 In crisis right now?</span>
+    <a href="tel:988">Call or Text 988 — Suicide & Crisis Lifeline</a>
+    <a href="sms:741741">Text HOME to 741741 — Crisis Text Line</a>
+    <button onclick="document.getElementById('crisis-bar').style.display='none'" aria-label="Dismiss">✕</button>
+  </div>
+
+  <!-- ── Mood Check-in ── -->
+  <section id="mood">
+    <div class="container">
+      <p class="section-label">How are you feeling?</p>
+      <h2>Daily Mood Check-in</h2>
+      <p class="subtitle">No judgment here — just a moment to check in with yourself.</p>
+
+      <div class="mood-grid" role="group" aria-label="Select your mood">
+        <button class="mood-btn" data-mood="great" onclick="selectMood(this)" aria-pressed="false">
+          😄 <span>Great</span>
+        </button>
+        <button class="mood-btn" data-mood="okay" onclick="selectMood(this)" aria-pressed="false">
+          🙂 <span>Okay</span>
+        </button>
+        <button class="mood-btn" data-mood="meh" onclick="selectMood(this)" aria-pressed="false">
+          😐 <span>Meh</span>
+        </button>
+        <button class="mood-btn" data-mood="anxious" onclick="selectMood(this)" aria-pressed="false">
+          😰 <span>Anxious</span>
+        </button>
+        <button class="mood-btn" data-mood="sad" onclick="selectMood(this)" aria-pressed="false">
+          😔 <span>Sad</span>
+        </button>
+        <button class="mood-btn" data-mood="overwhelmed" onclick="selectMood(this)" aria-pressed="false">
+          😩 <span>Overwhelmed</span>
+        </button>
+      </div>
+
+      <div class="mood-response" id="mood-response" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ── Breathing Exercise ── -->
+  <section id="breathing">
+    <div class="container">
+      <p class="section-label">Take a moment</p>
+      <h2>Guided Breathing Exercise</h2>
+      <p class="subtitle">Box breathing calms your nervous system in under 2 minutes.</p>
+
+      <div class="breath-wrap">
+        <div class="breath-circle" id="breath-circle">Press Start</div>
+        <div class="breath-instruction" id="breath-instruction">4-4-4-4 Box Breathing</div>
+        <div class="breath-counter" id="breath-counter">Cycles completed: 0</div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
+          <button class="btn-primary" id="breath-btn" onclick="toggleBreath()">Start</button>
+          <button class="btn-primary" style="background:var(--blush)" onclick="resetBreath()">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Resource Library ── -->
+  <section id="resources">
+    <div class="container">
+      <p class="section-label">Tools & Reading</p>
+      <h2>Resource Library</h2>
+      <p class="subtitle">Curated resources for every kind of struggle.</p>
+
+      <div class="resource-filters" role="group" aria-label="Filter resources">
+        <button class="filter-btn active" onclick="filterResources('all', this)">All</button>
+        <button class="filter-btn" onclick="filterResources('anxiety', this)">Anxiety</button>
+        <button class="filter-btn" onclick="filterResources('depression', this)">Depression</button>
+        <button class="filter-btn" onclick="filterResources('sleep', this)">Sleep</button>
+        <button class="filter-btn" onclick="filterResources('academic', this)">Academic Stress</button>
+        <button class="filter-btn" onclick="filterResources('crisis', this)">Crisis</button>
+      </div>
+
+      <div class="resource-grid" id="resource-grid">
+
+        <div class="resource-card" data-cat="anxiety">
+          <span class="resource-tag">Anxiety</span>
+          <h3>Understanding Anxiety in College</h3>
+          <p>Learn what anxiety looks like, why it spikes in college, and simple coping strategies.</p>
+          <a href="https://adaa.org/understanding-anxiety" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="anxiety">
+          <span class="resource-tag">Anxiety</span>
+          <h3>5-4-3-2-1 Grounding Technique</h3>
+          <p>A quick sensory exercise to pull yourself out of anxious spirals in minutes.</p>
+          <a href="https://www.healthline.com/health/grounding-techniques" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="depression">
+          <span class="resource-tag">Depression</span>
+          <h3>When Sadness Becomes Depression</h3>
+          <p>Understand the difference between feeling down and clinical depression — and what to do.</p>
+          <a href="https://www.nimh.nih.gov/health/topics/depression" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="depression">
+          <span class="resource-tag">Depression</span>
+          <h3>Behavioral Activation</h3>
+          <p>A research-backed technique to break the cycle of low mood and inactivity.</p>
+          <a href="https://www.psychologytools.com/resource/behavioral-activation/" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="sleep">
+          <span class="resource-tag">Sleep</span>
+          <h3>Sleep & Mental Health</h3>
+          <p>Why sleep deprivation worsens anxiety and depression — and how to fix your sleep.</p>
+          <a href="https://www.sleepfoundation.org/mental-health" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="academic">
+          <span class="resource-tag">Academic Stress</span>
+          <h3>Beating Burnout Before Finals</h3>
+          <p>Practical strategies to manage academic pressure without sacrificing your wellbeing.</p>
+          <a href="https://www.verywellmind.com/signs-you-are-burned-out-3144469" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="academic">
+          <span class="resource-tag">Academic Stress</span>
+          <h3>Pomodoro & Study Wellness</h3>
+          <p>How structured study breaks protect your mental health during exam season.</p>
+          <a href="https://www.healthline.com/health/mental-health/study-breaks" target="_blank" rel="noopener">Read more →</a>
+        </div>
+
+        <div class="resource-card" data-cat="crisis">
+          <span class="resource-tag">Crisis</span>
+          <h3>988 Suicide & Crisis Lifeline</h3>
+          <p>Free, confidential support 24/7. Call or text 988 from anywhere in the US.</p>
+          <a href="https://988lifeline.org" target="_blank" rel="noopener">Visit site →</a>
+        </div>
+
+        <div class="resource-card" data-cat="crisis">
+          <span class="resource-tag">Crisis</span>
+          <h3>Crisis Text Line</h3>
+          <p>Text HOME to 741741 to connect with a trained crisis counselor via text.</p>
+          <a href="https://www.crisistextline.org" target="_blank" rel="noopener">Visit site →</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Daily Affirmation ── -->
+  <section id="affirmation">
+    <div class="container">
+      <p class="section-label" style="color:rgba(255,255,255,0.6)">You've got this</p>
+      <h2>Daily Affirmation</h2>
+      <p class="subtitle">A small reminder that you are enough.</p>
+      <div class="affirmation-card" id="affirmation-text">Loading your affirmation...</div>
+      <button class="btn-outline-white" onclick="newAffirmation()">New Affirmation ✨</button>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section id="faq">
+    <div class="container">
+      <p class="section-label">Common Questions</p>
+      <h2>FAQ</h2>
+      <p class="subtitle">Answers to things students ask most.</p>
+
+      <div class="faq-list" id="faq-list">
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+            Is counseling really confidential?
+            <span class="icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Yes. Everything you share with a counselor is confidential, with very limited exceptions required by law — such as if there is an immediate risk of harm to yourself or others. Your privacy is protected.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+            What if I'm not in crisis — can I still reach out?
+            <span class="icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Absolutely. You don't need to be in crisis to ask for support. Feeling stressed, unmotivated, or just "off" are all valid reasons to talk to someone. Early support often prevents things from escalating.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+            How quickly will someone respond to my form submission?
+            <span class="icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            We aim to respond within 24 hours on weekdays. If you're in immediate distress, please call or text 988 rather than waiting for a form response.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+            Is this service free for students?
+            <span class="icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Yes — this service is completely free for all currently enrolled students. No insurance needed, no hidden fees.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" aria-expanded="false" onclick="toggleFaq(this)">
+            What if I need help outside of business hours?
+            <span class="icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Our crisis line is available 24/7. You can also text 988 or text HOME to 741741 at any time of day or night for immediate support.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 Mental Health and College Life. &nbsp;|&nbsp; <a href="#">Privacy Policy</a> &nbsp;|&nbsp; <a href="#">Accessibility</a></p>
+    <p style="margin-top:0.5rem">If you are in immediate danger, call <a href="tel:911">911</a>.</p>
+  </footer>
+
+  <script>
+    // ── Mood Check-in ──
+    const moodMessages = {
+      great:       { emoji: '😄', msg: "That's wonderful! Keep riding that energy. Maybe share some positivity with someone around you today." },
+      okay:        { emoji: '🙂', msg: "Okay is perfectly fine. Take it one step at a time — you're doing better than you think." },
+      meh:         { emoji: '😐', msg: "Feeling 'meh' is valid. Try a short walk, a glass of water, or the breathing exercise below. Small resets help." },
+      anxious:     { emoji: '😰', msg: "Anxiety is tough. Try the breathing exercise below — it can calm your nervous system in just a few minutes. You're not alone." },
+      sad:         { emoji: '😔', msg: "It's okay to feel sad. Be gentle with yourself today. If it persists, consider reaching out to a counselor — that's what they're here for." },
+      overwhelmed: { emoji: '😩', msg: "Overwhelm is real and it's hard. Break things into the smallest possible next step. And please — reach out if you need support. You don't have to carry this alone." },
+    };
+
+    function selectMood(btn) {
+      document.querySelectorAll('.mood-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('selected');
+      btn.setAttribute('aria-pressed', 'true');
+
+      const mood = btn.dataset.mood;
+      const { emoji, msg } = moodMessages[mood];
+      const el = document.getElementById('mood-response');
+      el.textContent = `${emoji}  ${msg}`;
+      el.classList.add('visible');
+    }
+
+    // ── Breathing Exercise ──
+    let breathRunning = false;
+    let breathCycles = 0;
+    let breathTimeout = null;
+
+    const phases = [
+      { label: 'Inhale…',    cls: 'inhale', dur: 4000 },
+      { label: 'Hold…',      cls: 'hold',   dur: 4000 },
+      { label: 'Exhale…',    cls: 'exhale', dur: 4000 },
+      { label: 'Hold…',      cls: 'hold',   dur: 4000 },
+    ];
+
+    let phaseIdx = 0;
+
+    function runBreath() {
+      if (!breathRunning) return;
+      const phase = phases[phaseIdx];
+      const circle = document.getElementById('breath-circle');
+      const instr  = document.getElementById('breath-instruction');
+
+      circle.className = 'breath-circle ' + phase.cls;
+      circle.textContent = phase.label;
+      instr.textContent = phase.label;
+
+      phaseIdx = (phaseIdx + 1) % phases.length;
+      if (phaseIdx === 0) {
+        breathCycles++;
+        document.getElementById('breath-counter').textContent = `Cycles completed: ${breathCycles}`;
+      }
+
+      breathTimeout = setTimeout(runBreath, phase.dur);
+    }
+
+    function toggleBreath() {
+      const btn = document.getElementById('breath-btn');
+      if (breathRunning) {
+        breathRunning = false;
+        clearTimeout(breathTimeout);
+        btn.textContent = 'Resume';
+        document.getElementById('breath-instruction').textContent = 'Paused';
+      } else {
+        breathRunning = true;
+        btn.textContent = 'Pause';
+        runBreath();
+      }
+    }
+
+    function resetBreath() {
+      breathRunning = false;
+      clearTimeout(breathTimeout);
+      breathCycles = 0;
+      phaseIdx = 0;
+      document.getElementById('breath-btn').textContent = 'Start';
+      document.getElementById('breath-circle').className = 'breath-circle';
+      document.getElementById('breath-circle').textContent = 'Press Start';
+      document.getElementById('breath-instruction').textContent = '4-4-4-4 Box Breathing';
+      document.getElementById('breath-counter').textContent = 'Cycles completed: 0';
+    }
+
+    // ── Resource Filter ──
+    function filterResources(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.resource-card').forEach(card => {
+        card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+      });
+    }
+
+    // ── FAQ Accordion ──
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const isOpen = answer.classList.contains('open');
+      // Close all
+      document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+      document.querySelectorAll('.faq-question').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      // Open clicked if it was closed
+      if (!isOpen) {
+        answer.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    // ── Daily Affirmation ──
+    const affirmations = [
+      "You are worthy of love, rest, and support — exactly as you are.",
+      "Progress, not perfection. Every small step counts.",
+      "Your feelings are valid. You are allowed to take up space.",
+      "You have survived every hard day so far. That's 100%.",
+      "Asking for help is an act of courage, not weakness.",
+      "You don't have to earn rest. Rest is a right.",
+      "One day at a time. One hour at a time. One breath at a time.",
+      "You are more than your grades, your productivity, or your struggles.",
+      "It's okay to not have it all figured out. Nobody does.",
+      "You belong here. Your presence matters.",
+    ];
+
+    let lastAffIdx = -1;
+
+    function newAffirmation() {
+      let idx;
+      do { idx = Math.floor(Math.random() * affirmations.length); } while (idx === lastAffIdx);
+      lastAffIdx = idx;
+      document.getElementById('affirmation-text').textContent = `"${affirmations[idx]}"`;
+    }
+
+    newAffirmation();
+  </script>
+</body>
+</html>
